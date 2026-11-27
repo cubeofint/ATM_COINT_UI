@@ -1,0 +1,37 @@
+# Gradle
+.gradle/
+build/
+out/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+
+# Minecraft run dirs
+run/
+runs/
+run-data/
+src/generated/
+
+# Local jars (downloads, not sources)
+libs/*.jar
+!libs/.gitkeep
+
+# Local notes / backups
+backups/
+docs/
+*.md
+!README.md
+!HANDOFF.md
+
+# OS
+Thumbs.db
+.DS_Store
