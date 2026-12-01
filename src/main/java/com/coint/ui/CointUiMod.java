@@ -24,5 +24,6 @@ public class CointUiMod {
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         com.coint.ui.network.BpNetwork.register(event);
         com.coint.ui.network.NpcNetwork.register(event);
+        com.coint.economy.pricecalc.PriceCalcNetwork.register(event);
     }
 }

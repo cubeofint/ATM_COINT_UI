@@ -139,7 +139,7 @@ public final class MuiUi {
 
     /** Stable wordmark face (Palui display): never follows the font/size selected in settings. */
     public static Typeface brand() {
-        if (brand == null) brand = MuiFonts.loadRaw("/assets/coint_ui/font/PaluiSPDemo-Bold.ttf");
+        if (brand == null) brand = MuiFonts.loadRaw("/assets/coint_ui/font/palui-sp-demo-bold.ttf");
         return brand;
     }
 

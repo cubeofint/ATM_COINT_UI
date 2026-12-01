@@ -179,7 +179,7 @@ public final class QuestToast {
     /* --------------------------------------------------------------- drawing */
 
     private static void drawTexture(GuiGraphics g, ResourceLocation texture, int x, int y, int w, int h) {
-        g.blit(texture, x, y, 0, 0, w, h);
+        ToastBlit.draw(g, texture, x, y, w, h);
     }
 
     private static void drawLeft(Graphics2D g, String text, float x, float cy) {

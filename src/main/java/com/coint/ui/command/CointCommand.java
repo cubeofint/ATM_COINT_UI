@@ -4,7 +4,6 @@ import com.coint.ui.data.BpData;
 import com.coint.ui.integration.EconomyBridge;
 import com.coint.ui.npc.NpcEntity;
 import com.coint.ui.npc.NpcQuests;
-import com.coint.ui.npc.NpcTiers;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -58,6 +57,7 @@ public final class CointCommand {
                         .then(notifyNode())
                         .then(trade())
                         .then(contracts())
+                        .then(com.coint.ui.discord.WebhookCommand.subtree())
         );
         attach(root, "com.coint.economy.command.EconomyCommands", "cointSubtree");
         attach(root, "com.coint.economy.pricecalc.PriceCalcCommands", "cointSubtree");
@@ -264,8 +264,7 @@ public final class CointCommand {
         source.sendSuccess(() -> Component.literal("Игрок: " + target.getGameProfile().getName()
                         + "  (" + target.getUUID() + ")")
                 .withStyle(ChatFormatting.GOLD), false);
-        source.sendSuccess(() -> Component.literal("  Баланс: " + money(EconomyBridge.balance(target.getUUID()))
-                        + "   Эпоха: " + NpcTiers.name(NpcTiers.of(target)))
+        source.sendSuccess(() -> Component.literal("  money: " + money(EconomyBridge.balance(target.getUUID())))
                 .withStyle(ChatFormatting.GRAY), false);
         source.sendSuccess(() -> Component.literal("  БП: уровень " + BpData.getLevel(target)
                         + (BpData.isPremium(target) ? " (premium)" : "")

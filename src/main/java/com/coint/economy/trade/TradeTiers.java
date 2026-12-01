@@ -58,21 +58,14 @@ public final class TradeTiers {
                 ? tiers.get(index).toUpperCase(Locale.ROOT) : "—";
     }
 
-    /** Consoles unlock at MV; every era above it grants more lots. */
+    /** Eras are gone: consoles are always available. */
     public static int minConsoleTier() {
-        int mv = index("mv");
-        return mv < 0 ? 0 : mv;
+        return 0;
     }
 
-    /** 8 lots at MV, +4 per era above it, up to the top era. */
+    /** Eras are gone: every player gets the full lot allowance. */
     public static int maxLots(ServerPlayer player) {
-        int tier = playerTier(player);
-        int mv = minConsoleTier();
-        if (tier < mv) {
-            return 0;
-        }
-        int top = EconomyConfig.tradeTiers().size() - 1;
-        return 8 + 4 * (Math.min(tier, top) - mv);
+        return 56;
     }
 
     /** Highest tier the player holds, or -1 when they hold none. */    public static int playerTier(ServerPlayer player) {
@@ -165,26 +158,8 @@ public final class TradeTiers {
         long basePrice = Math.max(0L, pricePerDeal);
         int safeDeals = Math.max(1, deals);
         long baseTotal = Math.multiplyExact(basePrice, safeDeals);
-        String required = normalize(requiredTierId);
-        int playerIndex = playerTier(player);
-
-        if (required.isEmpty()) {
-            return new Quote(Status.UNRESTRICTED, required, -1, playerIndex, 0, baseTotal, baseTotal);
-        }
-        int requiredIndex = index(required);
-        if (requiredIndex < 0) {
-            return new Quote(Status.INVALID_REQUIRED_TIER, required, -1, playerIndex, 0,
-                    baseTotal, baseTotal);
-        }
-        if (playerIndex < requiredIndex) {
-            return new Quote(Status.BELOW_REQUIRED, required, requiredIndex, playerIndex, 0,
-                    baseTotal, baseTotal);
-        }
-        int discount = EconomyConfig.tradeTierDiscounts()
-                ? EconomyConfig.tradeDiscount(playerIndex - requiredIndex) : 0;
-        long effective = applyDiscount(baseTotal, discount);
-        return new Quote(Status.ELIGIBLE, required, requiredIndex, playerIndex, discount,
-                baseTotal, effective);
+        // Eras are gone: every trade is allowed, no tier discount.
+        return new Quote(Status.UNRESTRICTED, "", -1, 0, 0, baseTotal, baseTotal);
     }
 
     /** Applies basis points (3300 = 33 %) with round-up, so the seller never loses a unit. */

@@ -105,8 +105,10 @@ public final class TooltipSurface extends AbsoluteLayout {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
+        var tooltipContext = net.minecraft.world.item.Item.TooltipContext.of(
+                mc.level != null ? mc.level : (mc.player != null ? mc.player.level() : null));
         List<Component> lines = new ArrayList<>(
-                next.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.player.level()), mc.player, TooltipFlag.Default.NORMAL));
+                next.getTooltipLines(tooltipContext, mc.player, TooltipFlag.Default.NORMAL));
         // GT adds a recipe hint line ("Ingot (Blast Smelting)") that is noise in our card
         lines.removeIf(line -> line.getString().toLowerCase(java.util.Locale.ROOT)
                 .contains("blast smelting"));

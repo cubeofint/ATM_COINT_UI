@@ -15,6 +15,8 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 import java.util.EnumMap;
@@ -24,6 +26,7 @@ import java.util.Map;
 public final class NpcRenderer extends LivingEntityRenderer<NpcEntity, PlayerModel<NpcEntity>> {
 
     private static final Map<NpcKind, ResourceLocation> TEXTURES = new EnumMap<>(NpcKind.class);
+    private static boolean loggedTagDraw;
 
     static {
         for (NpcKind kind : NpcKind.values()) {
@@ -56,6 +59,11 @@ public final class NpcRenderer extends LivingEntityRenderer<NpcEntity, PlayerMod
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.player.distanceToSqr(entity) > 32.0D * 32.0D) return;
 
+        // Vanilla 1.21 anchors the name tag on the NAME_TAG attachment; trust it over a guessed height.
+        Vec3 attachment = entity.getAttachments()
+                .getNullable(EntityAttachment.NAME_TAG, 0, entity.getViewYRot(partialTick));
+        if (attachment == null) return;
+
         String id = entity.getNpcId();
         NpcKind kind = NpcKind.of(id);
         boolean statue = entity.isStatue();
@@ -71,33 +79,45 @@ public final class NpcRenderer extends LivingEntityRenderer<NpcEntity, PlayerMod
                 : Component.literal(com.coint.ui.client.L10n.tr(kind.subtitleKey()));
 
         pose.pushPose();
-        pose.translate(0.0D, entity.getBbHeight() + 0.85D, 0.0D);
+        pose.translate(attachment.x, attachment.y + 0.90D, attachment.z);
         pose.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        pose.scale(-0.025F, -0.025F, 0.025F);
-        Matrix4f matrix = pose.last().pose();
+        // Vanilla inventory/world text scale: +X, -Y.
+        pose.scale(0.025F, -0.025F, 0.025F);
 
-        Font font = mc.font;
+        Font font = this.getFont();
         float maxWidth = Math.max(font.width(name), font.width(role));
         float pad = 5.0F;
         float top = -4.0F;
         float bottom = statue && !statueSubtitle ? 10.0F : 22.0F;
-        Matrix4f bgMatrix = pose.last().pose();
+
+        Matrix4f matrix = pose.last().pose();
         VertexConsumer background = buffer.getBuffer(RenderType.textBackgroundSeeThrough());
         int bgColor = 0xA0000000;
-        background.addVertex(bgMatrix, -maxWidth / 2.0F - pad, top, -0.01F).setColor(bgColor).setUv2(0, 0xF000F0);
-        background.addVertex(bgMatrix, -maxWidth / 2.0F - pad, bottom, -0.01F).setColor(bgColor).setUv2(0, 0xF000F0);
-        background.addVertex(bgMatrix, maxWidth / 2.0F + pad, bottom, -0.01F).setColor(bgColor).setUv2(0, 0xF000F0);
-        background.addVertex(bgMatrix, maxWidth / 2.0F + pad, top, -0.01F).setColor(bgColor).setUv2(0, 0xF000F0);
+        background.addVertex(matrix, -maxWidth / 2.0F - pad, top, -0.01F).setColor(bgColor).setUv2(0, packedLight);
+        background.addVertex(matrix, -maxWidth / 2.0F - pad, bottom, -0.01F).setColor(bgColor).setUv2(0, packedLight);
+        background.addVertex(matrix, maxWidth / 2.0F + pad, bottom, -0.01F).setColor(bgColor).setUv2(0, packedLight);
+        background.addVertex(matrix, maxWidth / 2.0F + pad, top, -0.01F).setColor(bgColor).setUv2(0, packedLight);
         if (buffer instanceof MultiBufferSource.BufferSource source) {
             source.endBatch(RenderType.textBackgroundSeeThrough());
         }
 
-        font.drawInBatch(name, -font.width(name) / 2.0F, 0.0F, 0xFF000000 | kind.nameColor(),
-                false, matrix, buffer, Font.DisplayMode.SEE_THROUGH, 0, 0xF000F0);
+        float nameX = -font.width(name) / 2.0F;
+        float roleX = -font.width(role) / 2.0F;
+        int nameColor = 0xFF000000 | kind.nameColor();
+        int roleColor = statueSubtitle ? 0xFFFFFFFF : 0xFF000000 | kind.accent();
+
+        // See-through pass avoids z-fighting with the model, the normal pass makes the glyphs solid.
+        font.drawInBatch(name, nameX, 0.0F, nameColor, false, matrix, buffer,
+                Font.DisplayMode.SEE_THROUGH, 0, packedLight);
         if (!statue || statueSubtitle) {
-            font.drawInBatch(role, -font.width(role) / 2.0F, 10.0F,
-                    statueSubtitle ? 0xFFFFFFFF : 0xFF000000 | kind.accent(),
-                    false, matrix, buffer, Font.DisplayMode.SEE_THROUGH, 0, 0xF000F0);
+            font.drawInBatch(role, roleX, 10.0F, roleColor, false, matrix, buffer,
+                    Font.DisplayMode.SEE_THROUGH, 0, packedLight);
+        }
+        font.drawInBatch(name, nameX, 0.0F, nameColor, false, matrix, buffer,
+                Font.DisplayMode.NORMAL, 0, packedLight);
+        if (!statue || statueSubtitle) {
+            font.drawInBatch(role, roleX, 10.0F, roleColor, false, matrix, buffer,
+                    Font.DisplayMode.NORMAL, 0, packedLight);
         }
         pose.popPose();
     }

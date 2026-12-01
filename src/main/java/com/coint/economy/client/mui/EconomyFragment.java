@@ -193,7 +193,7 @@ public final class EconomyFragment extends Fragment {
         brand.setPadding(d(14), 0, 0, 0);
         brand.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout titleRow = EcoUi.hbox(ctx);
-        TextView title = EcoUi.text(ctx, "COINT GTO", d(36), DesignTokens.TEXT, EcoUi.brand());
+        TextView title = EcoUi.text(ctx, "COINT ATM", d(36), DesignTokens.TEXT, EcoUi.brand());
         titleRow.addView(title, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         titleRow.addView(EcoUi.gap(ctx, d(12)));

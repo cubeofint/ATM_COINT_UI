@@ -1,5 +1,6 @@
 package com.coint.ui.client;
 
+import com.coint.ui.client.radio.RadioCustomStation;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.neoforged.fml.loading.FMLPaths;
@@ -7,6 +8,8 @@ import net.neoforged.fml.loading.FMLPaths;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Client-only preferences (sounds, animations). Stored in {@code config/coint_ui-client.json}
@@ -37,9 +40,24 @@ public final class ClientPrefs {
         String font = "coint:alumni"; // see MuiFonts options
         int textSize = 1;         // 0 = small, 1 = medium, 2 = large
         String language = "auto"; // auto | ru_ru | en_us
+        // ---- radio (client-only) ----
+        boolean radioOn = false;          // radio session active (pause keeps it true)
+        String radioStation = "lofi";
+        int radioVolume = 10;             // 0..100, default quiet
+        int radioX = -1;                  // design coords (1920x1080), -1 = default
+        int radioY = -1;
+        int radioW = 0;                   // design width, 0 = default 300
+        boolean radioWidgetHidden = false;
+        int radioKey = 78;                // GLFW_KEY_N
+        int radioMods = 1;                // GLFW_MOD_SHIFT
+        // ---- price calculator (client-only) ----
+        boolean priceTooltip = false;     // P/O and the gold computed line
+        List<String> radioFavorites = new ArrayList<>();
+        List<RadioCustomStation> radioCustomStations = new ArrayList<>();
+        int radioCustomRevision = 0;
         String site = "https://cubeofinterest.ru";
         String forum = "https://cubeofinterest.ru/forum";
-        String guides = "https://cubeofinterest.ru/forum/gro-guides";
+        String guides = "https://cubeofinterest.ru/forum/atm10-guides";
         String discord = "https://discord.gg/n3DJ9rczfX";
         String support = "https://discord.com/channels/1405246836092043294/1485671418233487541";
     }
@@ -59,6 +77,11 @@ public final class ClientPrefs {
                 String json = Files.readString(path, StandardCharsets.UTF_8);
                 Data read = GSON.fromJson(json, Data.class);
                 if (read != null) data = read;
+                // Older builds stored the GregTech guide page; move it to the ATM10 guide page.
+                if (data.guides != null && data.guides.contains("/forum/gro-guides")) {
+                    data.guides = "https://cubeofinterest.ru/forum/atm10-guides";
+                    save();
+                }
             }
         } catch (Throwable ignored) {
             // broken file: fall back to defaults
@@ -247,7 +270,7 @@ public final class ClientPrefs {
         return switch (key) {
             case "site" -> fallback(data.site, "https://cubeofinterest.ru");
             case "forum" -> fallback(data.forum, "https://cubeofinterest.ru/forum");
-            case "guides" -> fallback(data.guides, "https://cubeofinterest.ru/forum/gro-guides");
+            case "guides" -> fallback(data.guides, "https://cubeofinterest.ru/forum/atm10-guides");
             case "discord" -> fallback(data.discord, "https://discord.gg/n3DJ9rczfX");
             case "support" -> fallback(data.support,
                     "https://discord.com/channels/1405246836092043294/1485671418233487541");
@@ -280,5 +303,150 @@ public final class ClientPrefs {
     public static void reset() {
         data = new Data();
         save();
+    }
+
+    /* ------------------------------------------------------------------ radio */
+
+    public static boolean radioOn() {
+        ensure();
+        return data.radioOn;
+    }
+
+    public static void setRadioOn(boolean on) {
+        ensure();
+        data.radioOn = on;
+        save();
+    }
+
+    public static boolean radioWidgetHidden() {
+        ensure();
+        return data.radioWidgetHidden;
+    }
+
+    public static void setRadioWidgetHidden(boolean hidden) {
+        ensure();
+        data.radioWidgetHidden = hidden;
+        save();
+    }
+
+    public static String radioStation() {
+        ensure();
+        return data.radioStation == null || data.radioStation.isBlank() ? "lofi" : data.radioStation;
+    }
+
+    public static void setRadioStation(String id) {
+        ensure();
+        data.radioStation = id == null || id.isBlank() ? "lofi" : id;
+        save();
+    }
+
+    public static int radioVolume() {
+        ensure();
+        return Math.max(0, Math.min(100, data.radioVolume));
+    }
+
+    public static void setRadioVolume(int percent) {
+        ensure();
+        data.radioVolume = Math.max(0, Math.min(100, percent));
+        save();
+    }
+
+    public static int radioX() {
+        ensure();
+        return data.radioX;
+    }
+
+    public static int radioY() {
+        ensure();
+        return data.radioY;
+    }
+
+    public static void setRadioPosition(int x, int y) {
+        ensure();
+        data.radioX = x;
+        data.radioY = y;
+        save();
+    }
+
+    public static int radioWidth() {
+        ensure();
+        return data.radioW;
+    }
+
+    public static void setRadioWidth(int width) {
+        ensure();
+        data.radioW = Math.max(0, width);
+        save();
+    }
+
+    public static int radioKey() {
+        ensure();
+        return data.radioKey;
+    }
+
+    public static int radioMods() {
+        ensure();
+        return data.radioMods;
+    }
+
+    public static boolean priceTooltip() {
+        ensure();
+        return data.priceTooltip;
+    }
+
+    public static void setPriceTooltip(boolean enabled) {
+        ensure();
+        data.priceTooltip = enabled;
+        save();
+    }
+
+    public static void setRadioCombo(int key, int mods) {
+        ensure();
+        data.radioKey = key;
+        data.radioMods = mods;
+        save();
+    }
+
+    public static List<String> radioFavorites() {
+        ensure();
+        if (data.radioFavorites == null) data.radioFavorites = new ArrayList<>();
+        return data.radioFavorites;
+    }
+
+    public static boolean isRadioFavorite(String id) {
+        return id != null && radioFavorites().contains(id);
+    }
+
+    public static void toggleRadioFavorite(String id) {
+        if (id == null || id.isBlank()) return;
+        List<String> favorites = radioFavorites();
+        if (!favorites.remove(id)) favorites.add(id);
+        save();
+    }
+
+    public static List<RadioCustomStation> radioCustomStations() {
+        ensure();
+        if (data.radioCustomStations == null) data.radioCustomStations = new ArrayList<>();
+        return data.radioCustomStations;
+    }
+
+    public static int radioCustomRevision() {
+        ensure();
+        return data.radioCustomRevision;
+    }
+
+    public static void addRadioCustomStation(RadioCustomStation station) {
+        if (station == null) return;
+        radioCustomStations().add(station);
+        data.radioCustomRevision++;
+        save();
+    }
+
+    public static void removeRadioCustomStation(String id) {
+        if (id == null) return;
+        if (radioCustomStations().removeIf(s -> id.equals(s.id))) {
+            data.radioCustomRevision++;
+            save();
+        }
     }
 }

@@ -93,13 +93,7 @@ public class ExchangerBlock extends BaseEntityBlock {
         if (level.isClientSide || !(placer instanceof Player player)) {
             return;
         }
-        if (player instanceof ServerPlayer serverPlayer
-                && TradeTiers.playerTier(serverPlayer) < TradeTiers.minConsoleTier()) {
-            Notices.error(serverPlayer, "Торгомат доступен с эпохи "
-                    + TradeTiers.name(TradeTiers.minConsoleTier()) + ".");
-            level.destroyBlock(pos, !player.isCreative());
-            return;
-        }
+        
         if (player instanceof ServerPlayer serverPlayer
                 && hasConsole(serverPlayer.getServer(), serverPlayer.getUUID())) {
             Notices.error(serverPlayer, "У тебя уже есть торгомат. Один игрок — один терминал.");
@@ -146,13 +140,7 @@ public class ExchangerBlock extends BaseEntityBlock {
         }
         if (level.getBlockEntity(pos) instanceof ExchangerBlockEntity console
                 && player instanceof ServerPlayer serverPlayer) {
-            if (console.getOwnerUuid() != null
-                    && console.getOwnerUuid().equals(serverPlayer.getUUID())
-                    && TradeTiers.playerTier(serverPlayer) < TradeTiers.minConsoleTier()) {
-                Notices.error(serverPlayer, "Торгомат доступен с эпохи "
-                        + TradeTiers.name(TradeTiers.minConsoleTier()) + ".");
-                return InteractionResult.CONSUME;
-            }
+            
             S2COpenTerminalPacket.refresh(serverPlayer, console);
         }
         return InteractionResult.CONSUME;

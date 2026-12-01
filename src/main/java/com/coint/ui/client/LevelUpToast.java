@@ -138,7 +138,7 @@ public final class LevelUpToast {
 
     /** Full-texture quad in GUI units: no u/v math, so the image never gets cropped. */
     private static void drawTexture(GuiGraphics g, ResourceLocation texture, int x, int y, int w, int h) {
-        g.blit(texture, x, y, 0, 0, w, h);
+        ToastBlit.draw(g, texture, x, y, w, h);
     }
 
     private static void drawCentered(Graphics2D g, Font font, String text, float cx, float cy) {

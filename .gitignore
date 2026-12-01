@@ -25,12 +25,15 @@ src/generated/
 libs/*.jar
 !libs/.gitkeep
 
-# Local notes / backups
+# Local notes / backups / secrets
 backups/
 docs/
 *.md
 !README.md
-!HANDOFF.md
+*.log
+.env
+.env.*
+/config/
 
 # OS
 Thumbs.db

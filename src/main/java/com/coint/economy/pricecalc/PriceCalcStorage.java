@@ -277,6 +277,15 @@ public final class PriceCalcStorage {
       }
    }
 
+   /** Drops one computed entry (used when the player picks another recipe). */
+   public static synchronized void removeComputedPrice(String key) {
+      ensureLoaded();
+      if (key == null || key.isBlank()) return;
+      if (computedPrices.remove(key) != null) {
+         writeJson(COMPUTED_FILE, computedPrices);
+      }
+   }
+
    public static synchronized void putComputedPrice(String key, double price, String recipeId) {
       LinkedHashMap<String, PriceCalcResultEntry> linkedhashmap = new LinkedHashMap<>();
       linkedhashmap.put(key, new PriceCalcResultEntry(price, recipeId));

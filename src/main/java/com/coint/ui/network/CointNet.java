@@ -17,7 +17,7 @@ public final class CointNet {
 
     /** One version for every COINT payload: NeoForge requires all payloads on a
      *  connection to share the same version, otherwise the handshake is rejected. */
-    public static final String PROTOCOL = "1";
+    public static final String PROTOCOL = "2";
 
     private CointNet() {}
 

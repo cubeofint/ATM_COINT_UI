@@ -31,12 +31,19 @@ public final class ContractStore {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final Path FILE = FMLPaths.CONFIGDIR.get().resolve("coint_ui/contracts.json");
 
+    /**
+     * Bump when the code-defined pool changes. On load, an older file keeps its admin-made
+     * contracts but replaces every {@code SYSTEM} entry with the fresh seed.
+     */
+    private static final int CONTENT_VERSION = 2;
+
     private static List<ContractDef> contracts = new ArrayList<>();
     private static boolean loaded;
 
     private ContractStore() {}
 
     public static final class Payload {
+        public int version = 0;
         public List<ContractDef> contracts = new ArrayList<>();
     }
 
@@ -56,6 +63,9 @@ public final class ContractStore {
             if (payload == null || payload.contracts == null) throw new JsonSyntaxException("empty file");
             contracts = payload.contracts;
             for (ContractDef def : contracts) repair(def);
+            if (payload.version < CONTENT_VERSION) {
+                migrate();
+            }
         } catch (Throwable t) {
             com.coint.ui.CointUiMod.LOGGER.warn("[COINT] contracts.json is broken ({}), using built-ins", t.toString());
             contracts = NpcContracts.seedContracts();
@@ -75,8 +85,23 @@ public final class ContractStore {
 
     private static String payloadJson() {
         Payload payload = new Payload();
+        payload.version = CONTENT_VERSION;
         payload.contracts = contracts;
         return GSON.toJson(payload);
+    }
+
+    /** Replaces seeded SYSTEM contracts with the current code pool, keeps admin-made entries. */
+    private static void migrate() {
+        List<ContractDef> custom = new ArrayList<>();
+        for (ContractDef def : contracts) {
+            if (def != null && !def.isSystem()) custom.add(def);
+        }
+        custom.addAll(NpcContracts.seedContracts());
+        contracts = custom;
+        writeFile(payloadJson());
+        com.coint.ui.CointUiMod.LOGGER.info(
+                "[COINT] contracts.json migrated to content v{} ({} contracts)",
+                CONTENT_VERSION, contracts.size());
     }
 
     private static void writeFile(String json) {
@@ -189,25 +214,22 @@ public final class ContractStore {
 
     /* --------------------------------------------------------------- offers */
 
-    /** Enabled JSON contracts for the NPC/era, with the code pool as a fallback. */
-    public static synchronized List<NpcContracts.Proto> offers(NpcKind kind, int era) {
+    /** Enabled JSON contracts for the NPC, with the code pool as a fallback. */
+    public static synchronized List<NpcContracts.Proto> offers(NpcKind kind) {
         ensureLoaded();
         List<NpcContracts.Proto> out = new ArrayList<>();
         for (ContractDef def : contracts) {
             if (def == null || !def.enabled) continue;
             if (!"*".equals(def.npc) && !kind.id().equalsIgnoreCase(def.npc)) continue;
             if (def.requirements == null || def.requirements.isEmpty()) continue;
-            int min = NpcTiers.index(def.minEra);
-            if (min < 0) min = 0;
-            if (min > era) continue;
-            NpcContracts.Proto proto = toProto(def, min);
+            NpcContracts.Proto proto = toProto(def);
             if (proto != null) out.add(proto);
         }
-        if (contracts.isEmpty()) out.addAll(NpcContracts.builtinOffers(kind, era));
+        if (contracts.isEmpty()) out.addAll(NpcContracts.builtinOffers(kind));
         return out;
     }
 
-    private static NpcContracts.Proto toProto(ContractDef def, int min) {
+    private static NpcContracts.Proto toProto(ContractDef def) {
         List<NpcContracts.Line> lines = new ArrayList<>();
         for (ContractDef.Requirement req : def.requirements) {
             if (req.fluid != null && !req.fluid.isBlank()) {
@@ -235,7 +257,7 @@ public final class ContractStore {
 
         String kind = def.kind == null || def.kind.isBlank() ? "custom" : def.kind;
         return new NpcContracts.Proto(kind, List.copyOf(lines), Math.max(0, def.xp),
-                Math.max(0, def.gluons), NpcTiers.name(min), min,
+                Math.max(0, def.gluons), "", 0,
                 def.title == null ? "" : def.title,
                 def.description == null ? "" : def.description,
                 List.copyOf(rewards));

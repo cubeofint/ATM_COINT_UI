@@ -57,7 +57,7 @@ public final class TextLabelRenderer extends EntityRenderer<TextLabelEntity> {
 
         pose.pushPose();
         pose.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        pose.scale(-0.025F, -0.025F, 0.025F);
+        pose.scale(0.025F, -0.025F, 0.025F);
         Matrix4f matrix = pose.last().pose();
 
         float pad = 5.0F;
@@ -75,8 +75,11 @@ public final class TextLabelRenderer extends EntityRenderer<TextLabelEntity> {
 
         for (int i = 0; i < lines.size(); i++) {
             Component line = lines.get(i);
-            font.drawInBatch(line, -font.width(line) / 2.0F, i * 10.0F, 0xFFFFFFFF,
+            float x = -font.width(line) / 2.0F;
+            font.drawInBatch(line, x, i * 10.0F, 0xFFFFFFFF,
                     false, matrix, buffer, Font.DisplayMode.SEE_THROUGH, 0, 0xF000F0);
+            font.drawInBatch(line, x, i * 10.0F, 0xFFFFFFFF,
+                    false, matrix, buffer, Font.DisplayMode.NORMAL, 0, 0xF000F0);
         }
         pose.popPose();
     }

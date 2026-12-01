@@ -7,7 +7,7 @@ import java.util.List;
  * Editable contract definition stored in {@code config/coint_ui/contracts.json}.
  *
  * <p>Item requirements and rewards keep the full item NBT as an SNBT string, so enchanted books,
- * GT data items and damaged tools survive a round-trip. Fluid requirements store the fluid id and
+ * modded data items and damaged tools survive a round-trip. Fluid requirements store the fluid id and
  * the required amount in mB.</p>
  */
 public final class ContractDef {
@@ -19,7 +19,7 @@ public final class ContractDef {
     public String origin = "";
     public String title = "";
     public String description = "";
-    public String minEra = "LV";
+    public String minEra = "";
     public boolean enabled = true;
     public int weight = 1;
     public int xp = 100;
@@ -30,7 +30,7 @@ public final class ContractDef {
     public static final class Requirement {
         /** Full ItemStack as SNBT, empty for fluid requirements. */
         public String stack = "";
-        /** Fluid id (e.g. {@code gtceu:sulfuric_acid}), empty for item requirements. */
+        /** Fluid id (e.g. {@code mekanism:sulfuric_acid}), empty for item requirements. */
         public String fluid = "";
         /** Item count or fluid amount in mB. */
         public int amount = 1;

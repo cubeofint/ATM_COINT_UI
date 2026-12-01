@@ -104,15 +104,12 @@ public final class CosmeticPreviewSurface extends MinecraftSurfaceView {
         try {
             com.mojang.blaze3d.systems.RenderSystem.setShaderColor(
                     1F, 1F, 1F, Math.max(0F, Math.min(1F, alpha)));
-            if (back) {
-                renderBack(g, player, cx, feet, model);
-            } else {
-                InventoryScreen.renderEntityInInventoryFollowsAngle(g,
-                        cx - model, feet - model * 2, cx + model, feet, model, 0.0625F,
-                        (float) Math.atan(yaw / 40F), (float) Math.atan(pitch / 40F), player);
-            }
-        } catch (Throwable ignored) {
-            // preview is optional
+            float shownYaw = back
+                    ? -180F + Math.max(-18F, Math.min(18F, -yaw))
+                    : (float) Math.toDegrees(Math.atan(yaw / 40F));
+            com.coint.ui.client.mui.PlayerPreview.render(g, player, w, h, shownYaw, zoom);
+        } catch (Throwable error) {
+            com.coint.cosmetics.CosmeticMod.LOGGER.warn("[Cosmetics] preview failed", error);
         } finally {
             CosmeticLayer.PREVIEW_ITEM = null;
             com.coint.cosmetics.api.CosmeticPreviewState.PREVIEWING = false;

@@ -207,7 +207,7 @@ public final class ContractAdminFragment extends Fragment {
             name.setSingleLine(true);
             MuiUi.fitToWidth(name, d(280F));
             row.addView(name, at(280F, 20F, 8F, 2F));
-            TextView meta = MuiUi.text(ctx, def.minEra + " · " + def.requirements.size()
+            TextView meta = MuiUi.text(ctx, def.requirements.size()
                     + " усл. · " + def.xp + " XP", fs(12F), MUTED, MuiUi.alumni());
             row.addView(meta, at(340F, 16F, 8F, 22F));
             boolean system = def.isSystem();
@@ -314,12 +314,11 @@ public final class ContractAdminFragment extends Fragment {
         y += 16F;
         descField = field(editor, "Что нужно сделать", desc, 620F, 18F, y);
         y += 48F;
-
-        smallLabel(editor, "ЭПОХА", 18F, y, 100F);
         smallLabel(editor, "XP", 170F, y, 100F);
         smallLabel(editor, "ГЛЮОНЫ", 322F, y, 140F);
         y += 16F;
-        eraField = field(editor, "LV", def.minEra, 140F, 18F, y);
+        eraField = field(editor, "", "", 140F, 18F, y);
+        eraField.setVisibility(View.GONE);
         xpField = field(editor, "", String.valueOf(def.xp), 140F, 170F, y);
         gField = field(editor, "", String.valueOf(def.gluons), 140F, 322F, y);
         button(editor, def.enabled ? "ВКЛЮЧЁН" : "ВЫКЛЮЧЕН", 760F, y, 150F, 30F,
@@ -588,8 +587,7 @@ public final class ContractAdminFragment extends Fragment {
         if (def == null) return;
         def.title = text(titleField, def.title);
         def.description = text(descField, def.description);
-        def.minEra = text(eraField, def.minEra).toUpperCase(Locale.ROOT);
-        def.xp = number(xpField, def.xp);
+                def.xp = number(xpField, def.xp);
         def.gluons = number(gField, def.gluons);
         if (def.origin == null || def.origin.isBlank()) {
             def.origin = def.isSystem() ? "SYSTEM" : "CUSTOM";
@@ -664,14 +662,14 @@ public final class ContractAdminFragment extends Fragment {
     private static String defaultTitle(ContractDef def) {
         String kind = def.kind == null || def.kind.isBlank() ? "custom" : def.kind;
         String key = "coint_ui.npc.quest." + kind + ".title";
-        String value = L10n.tr(key, def.minEra == null ? "LV" : def.minEra);
+        String value = L10n.tr(key, "");
         return value.equals(key) ? "Контракт" : value;
     }
 
     private static String defaultDesc(ContractDef def) {
         String kind = def.kind == null || def.kind.isBlank() ? "custom" : def.kind;
         String key = "coint_ui.npc.quest." + kind + ".desc";
-        String value = L10n.tr(key, def.minEra == null ? "LV" : def.minEra);
+        String value = L10n.tr(key, "");
         return value.equals(key) ? "" : value;
     }
 

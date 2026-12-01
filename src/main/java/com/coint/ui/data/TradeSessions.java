@@ -341,6 +341,11 @@ public final class TradeSessions {
             return;
         }
 
+        String aToB = describeTrade(forB, s.aCoins);
+        String bToA = describeTrade(forA, s.bCoins);
+        com.coint.ui.risk.TradeRisk.Report risk =
+                com.coint.ui.risk.TradeRisk.evaluate(a, b, forA, forB, s.aCoins, s.bCoins);
+
         take(a, s.aSlots, s.aCounts);
         take(b, s.bSlots, s.bCounts);
         // the fit was simulated, but never delete a stack if the real inventory disagrees
@@ -356,6 +361,11 @@ public final class TradeSessions {
         // coins moved: refresh the wallet chips without waiting for the 10 s heartbeat
         com.coint.ui.data.Wallet.pushBalance(a);
         com.coint.ui.data.Wallet.pushBalance(b);
+
+        com.coint.ui.discord.DiscordLog.trade("Обмен завершён",
+                "**" + s.aName + " → " + s.bName + "**\n" + aToB
+                        + "\n**" + s.bName + " → " + s.aName + "**\n" + bToA,
+                risk.score(), risk.reasons(), risk.unpriced());
         close(s, "Обмен завершён", true);
     }
 
@@ -407,6 +417,39 @@ public final class TradeSessions {
             out[i] = stack;
         }
         return out;
+    }
+
+    /** Item list for one direction: quantity, id and the display name, plus the gluon amount. */
+    private static String describeTrade(ItemStack[] stacks, long coins) {
+        java.util.LinkedHashMap<String, Integer> counts = new java.util.LinkedHashMap<>();
+        java.util.LinkedHashMap<String, String> names = new java.util.LinkedHashMap<>();
+        for (ItemStack stack : stacks) {
+            if (stack == null || stack.isEmpty()) continue;
+            var key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+            String id = key == null ? stack.getItem().toString() : key.toString();
+            counts.merge(id, stack.getCount(), Integer::sum);
+            names.putIfAbsent(id, com.coint.economy.trade.ItemNames.display(stack));
+        }
+
+        StringBuilder text = new StringBuilder();
+        if (counts.isEmpty()) {
+            text.append("— предметов нет —");
+        } else {
+            int shown = 0;
+            for (var entry : counts.entrySet()) {
+                if (shown++ >= 20) {
+                    text.append("\n… и ещё ").append(counts.size() - 20);
+                    break;
+                }
+                text.append("• ").append(entry.getValue()).append(" × ")
+                        .append(names.getOrDefault(entry.getKey(), entry.getKey()))
+                        .append(" (`").append(entry.getKey()).append("`)\n");
+            }
+        }
+        text.append("**Глюоны:** ").append(coins <= 0L ? "0"
+                : com.coint.economy.economy.GluonMath.formatPlain(coins)).append(" G");
+        String out = text.toString();
+        return out.length() <= 1400 ? out : out.substring(0, 1400) + "…";
     }
 
     private static void take(ServerPlayer player, int[] slots, int[] amounts) {

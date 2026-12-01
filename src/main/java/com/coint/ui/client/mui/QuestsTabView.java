@@ -337,9 +337,9 @@ public final class QuestsTabView extends AbsoluteLayout {
             case "BIOMES" -> stack = first("minecraft:grass_block", "minecraft:oak_sapling");
             case "CHESTS" -> stack = first("minecraft:chest");
             case "FISH" -> stack = first("minecraft:fishing_rod");
-            case "MACHINES" -> stack = first("gtceu:lv_machine_casing",
-                    "gtceu:bronze_machine_casing", "minecraft:piston");
-            case "PLATES" -> stack = first("gtceu:steel_plate", "minecraft:iron_block");
+            case "MACHINES" -> stack = first("mekanism:metallurgic_infuser",
+                    "mekanism:steel_casing", "minecraft:piston");
+            case "PLATES" -> stack = first("immersiveengineering:plate_steel", "minecraft:iron_block");
             case "DAILY_DONE" -> stack = first("minecraft:book");
             case "PLACED" -> stack = first("minecraft:oak_planks");
             case "HARVEST" -> stack = first("minecraft:wheat");

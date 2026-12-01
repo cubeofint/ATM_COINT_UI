@@ -20,6 +20,7 @@ import com.coint.economy.economy.GluonStore;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -585,6 +586,17 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
                         .withStyle(ChatFormatting.AQUA));
             }
         }
+
+        // Audit + wash-trade heuristics: never block or delay the sale.
+        String itemId = BuiltInRegistries.ITEM.getKey(order.item().getItem()).toString();
+        com.coint.ui.discord.DiscordLog.economy("Продажа в терминале",
+                "**Продавец:** " + seller.getGameProfile().getName() + "\n"
+                        + "**Покупатель:** " + (ownerName.isBlank() ? "консоль" : ownerName) + "\n"
+                        + "**Товар:** " + amount + " × " + ItemNames.display(order.item())
+                        + " (`" + itemId + "`)\n"
+                        + "**Сумма:** " + GluonMath.formatPlain(totalPrice) + " G");
+        com.coint.economy.risk.WashTradeDetector.recordSell(seller, ownerUuid,
+                ownerName, order.item(), amount, totalPrice);
         return true;
     }
 
@@ -727,6 +739,16 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
                                 + " за " + GluonMath.format(totalPrice) + " глюонов")
                 .withStyle(ChatFormatting.AQUA));
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(buyer, new S2CPurchasePopupPacket(offer.item(), amount, totalPrice, false));
+
+        String boughtId = BuiltInRegistries.ITEM.getKey(offer.item().getItem()).toString();
+        com.coint.ui.discord.DiscordLog.economy("Покупка в терминале",
+                "**Покупатель:** " + buyer.getGameProfile().getName() + "\n"
+                        + "**Продавец:** " + (ownerName.isBlank() ? "консоль" : ownerName) + "\n"
+                        + "**Товар:** " + amount + " × " + ItemNames.display(offer.item())
+                        + " (`" + boughtId + "`)\n"
+                        + "**Сумма:** " + GluonMath.formatPlain(totalPrice) + " G");
+        com.coint.economy.risk.WashTradeDetector.recordBuy(buyer, ownerUuid,
+                ownerName, offer.item(), amount, totalPrice);
         return true;
     }
 
@@ -746,9 +768,13 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
     public void onLoad() {
         super.onLoad();
         if (level != null && !level.isClientSide) {
-            mainNode.create(level, worldPosition);
-            registerConsole();
-            adoptMarketLots();
+            // Canonical AE2 init: the node must be created after the chunk/grid has finished
+            // loading, otherwise cables query this host before it exists and never reconnect.
+            GridHelper.onFirstTick(this, be -> {
+                be.mainNode.create(be.level, be.worldPosition);
+                be.registerConsole();
+                be.adoptMarketLots();
+            });
         }
     }
 

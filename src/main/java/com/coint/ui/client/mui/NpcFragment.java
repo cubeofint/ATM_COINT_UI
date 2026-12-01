@@ -268,11 +268,7 @@ public final class NpcFragment extends Fragment {
         GradientDrawable chipBg = MuiUi.solid(0x1A62D7FF, d(9));
         chipBg.setStroke(Math.max(1, d(1)), 0x5562D7FF);
         chip.setBackground(chipBg);
-        TextView tier = MuiUi.text(ctx, L10n.tr("coint_ui.npc.menu.tier", data.tierName()),
-                fs(15F), CYAN, MuiUi.alumniBold());
-        tier.setGravity(Gravity.CENTER);
-        chip.addView(tier, new AbsoluteLayout.LayoutParams(d(240F), d(36F), 0, 0));
-        panel.addView(chip, at(240F, 36F, PANEL_W - 240F - 84F, 22F));
+        chip.setVisibility(View.GONE);
 
         TextView close = MuiUi.text(ctx, "X", fs(20F), MUTED, MuiUi.alumniBold());
         close.setGravity(Gravity.CENTER);
@@ -301,11 +297,10 @@ public final class NpcFragment extends Fragment {
         GradientDrawable normalBg = MuiUi.card(d(14), d(1));
         if (entry.done()) normalBg.setStroke(Math.max(1, d(1)), 0x882FE18A);
         GradientDrawable hoverBg = MuiUi.card(d(14), d(1));
-        hoverBg.setStroke(Math.max(1, d(2)), entry.revealed() && entry.tierOk()
+        hoverBg.setStroke(Math.max(1, d(2)), entry.revealed()
                 ? 0xAA62D7FF : 0xAAFF8A3D);
         hoverBg.setAlpha(Math.round(255F * Math.min(1F, ClientPrefs.menuOpacity() + 0.25F)));
         card.setBackground(normalBg);
-        if (entry.revealed() && !entry.tierOk()) card.setAlpha(0.55F);
         card.setOnHoverListener((v, event) -> {
             boolean in = event.getActionMasked() != MotionEvent.ACTION_HOVER_EXIT;
             card.setBackground(in ? hoverBg : normalBg);
@@ -353,7 +348,7 @@ public final class NpcFragment extends Fragment {
 
     private void buildRevealedCard(AbsoluteLayout card, NpcMenuData.Entry entry) {
         List<NpcIngredient> ingredients = entry.ingredients();
-        boolean ready = entry.tierOk() && !entry.done() && allSatisfied(ingredients);
+        boolean ready = !entry.done() && allSatisfied(ingredients);
         if (ready && ClientPrefs.motionFx()) {
             PulseGlowView glow = new PulseGlowView(ctx, 0xFF62D7FF, d(14), d(5));
             glow.setClickable(false);
@@ -401,10 +396,6 @@ public final class NpcFragment extends Fragment {
             buttonText = L10n.tr("coint_ui.npc.claimed");
             top = 0xFF0B2A1D;
             bottom = 0xFF071A12;
-        } else if (!entry.tierOk()) {
-            buttonText = L10n.tr("coint_ui.npc.not_enough");
-            top = 0xFF1A0D12;
-            bottom = 0xFF12080C;
         } else if (busy) {
             buttonText = "…";
             top = 0xFF12305F;
@@ -586,7 +577,7 @@ public final class NpcFragment extends Fragment {
 
     private GradientDrawable hoverBackground(NpcMenuData.Entry entry) {
         GradientDrawable bg = MuiUi.card(d(14), d(1));
-        bg.setStroke(Math.max(1, d(2)), entry.tierOk() ? 0xAA62D7FF : 0xAAFF8A3D);
+        bg.setStroke(Math.max(1, d(2)), 0xAA62D7FF);
         bg.setAlpha(Math.round(255F * Math.min(1F, ClientPrefs.menuOpacity() + 0.25F)));
         return bg;
     }

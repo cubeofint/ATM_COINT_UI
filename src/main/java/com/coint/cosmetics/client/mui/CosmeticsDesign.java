@@ -117,7 +117,7 @@ public final class CosmeticsDesign {
 
     /** Display wordmark face (fixed, never follows the settings). */
     public static Typeface title() {
-        if (title == null) title = load("/assets/coint_cosmetics/font/PaluiSPDemo-Bold.ttf");
+        if (title == null) title = load("/assets/coint_cosmetics/font/palui-sp-demo-bold.ttf");
         return title;
     }
 

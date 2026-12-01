@@ -2,7 +2,7 @@
   "providers": [
     {
       "type": "ttf",
-      "file": "coint_ui:font/Inter-Regular.ttf",
+      "file": "coint_ui:font/inter-regular.ttf",
       "oversample": 2
     }
   ]

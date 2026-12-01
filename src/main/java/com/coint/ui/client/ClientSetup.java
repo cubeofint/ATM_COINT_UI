@@ -41,7 +41,9 @@ public final class ClientSetup {
             return;
         }
 
-        if (OPEN_HUD.consumeClick() && mc.screen == null) {
+        if (OPEN_HUD.consumeClick() && mc.screen == null
+                && !com.coint.ui.client.radio.RadioKeys.blocksHudKey()) {
+            // Shift+N is the radio combo by default; do not open the HUD on it as well.
             com.coint.ui.client.mui.MuiDashboard.open();
         }
     }

@@ -57,10 +57,6 @@ public final class ItemIcons {
     private static final Map<String, List<Consumer<ImageDrawable>>> WAITERS = new HashMap<>();
     private static final Deque<String> ORDER = new ArrayDeque<>();
     private static boolean bakingFailed;
-    private static boolean probeLogged;
-    private static boolean queueLogged;
-    private static int baked;
-    private static int lastOpaque;
 
     private ItemIcons() {}
 
@@ -83,10 +79,6 @@ public final class ItemIcons {
         if (!PENDING.containsKey(key)) {
             PENDING.put(key, stack.copy());
             ORDER.addLast(key);
-            if (!queueLogged) {
-                queueLogged = true;
-                com.coint.ui.CointUiMod.LOGGER.info("[UI] icon queued: {} (order={})", key, ORDER.size());
-            }
         }
     }
 
@@ -95,11 +87,6 @@ public final class ItemIcons {
         if (ORDER.isEmpty() || bakingFailed) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.getWindow() == null) return;
-        if (!probeLogged) {
-            probeLogged = true;
-            com.coint.ui.CointUiMod.LOGGER.info("[UI] icon queue started: {} item(s), screen={}",
-                    ORDER.size(), mc.screen);
-        }
 
         for (int i = 0; i < PER_TICK && !ORDER.isEmpty(); i++) {
             String key = ORDER.pollFirst();
@@ -119,10 +106,7 @@ public final class ItemIcons {
                 try {
                     ImageDrawable icon = new ImageDrawable(new ByteArrayInputStream(png));
                     CACHE.put(doneKey, icon);
-                    if (baked++ < 3) {
-                        com.coint.ui.CointUiMod.LOGGER.info("[UI] icon {}: opaque={} bytes={}",
-                                doneKey, lastOpaque, png.length);
-                    }                    List<Consumer<ImageDrawable>> waiters = WAITERS.remove(doneKey);
+                    List<Consumer<ImageDrawable>> waiters = WAITERS.remove(doneKey);
                     if (waiters != null) {
                         for (Consumer<ImageDrawable> waiter : waiters) waiter.accept(icon);
                     }
@@ -167,7 +151,7 @@ public final class ItemIcons {
                     new Matrix4f().setOrtho(0F, SIZE, SIZE, 0F, 1000F, 21000F),
                     VertexSorting.ORTHOGRAPHIC_Z);
             RenderSystem.getModelViewStack().pushMatrix();
-            RenderSystem.getModelViewStack().clear();
+            RenderSystem.getModelViewStack().identity();
             // Same Z offset the GUI pass uses: the ortho projection expects view space in
             // [-1000, -21000], without this everything lands outside the frustum (blank icon).
             RenderSystem.getModelViewStack().translate(0F, 0F, -11000F);
@@ -220,7 +204,6 @@ public final class ItemIcons {
         }
 
         BufferedImage image = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
-        int opaque = 0;
         for (int y = 0; y < SIZE; y++) {
             int srcRow = (SIZE - 1 - y) * SIZE * 4;    // GL reads bottom-up
             for (int x = 0; x < SIZE; x++) {
@@ -229,23 +212,12 @@ public final class ItemIcons {
                 int g = pixels.get(i + 1) & 0xFF;
                 int b = pixels.get(i + 2) & 0xFF;
                 int a = pixels.get(i + 3) & 0xFF;
-                if (a > 8) opaque++;
                 image.setRGB(x, y, (a << 24) | (r << 16) | (g << 8) | b);
             }
         }
-        lastOpaque = opaque;
         ByteArrayOutputStream out = new ByteArrayOutputStream(16 * 1024);
         javax.imageio.ImageIO.write(image, "png", out);
         byte[] png = out.toByteArray();
-        if (baked < 2) {   // keep a copy for eyeballing: config/coint_ui_icon_debug.png
-            try {
-                java.nio.file.Files.write(
-                        net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get()
-                                .resolve("coint_ui_icon_debug.png"), png);
-            } catch (Throwable ignored) {
-                // debug artefact only
-            }
-        }
         return png;
     }
 }

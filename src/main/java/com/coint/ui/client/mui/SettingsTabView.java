@@ -3,6 +3,8 @@ package com.coint.ui.client.mui;
 import com.coint.ui.client.ClientPrefs;
 import com.coint.ui.client.L10n;
 import com.coint.ui.client.UiSounds;
+import com.coint.ui.client.radio.RadioKeys;
+import com.coint.ui.client.radio.RadioPlayer;
 import icyllis.modernui.core.Context;
 import icyllis.modernui.graphics.drawable.GradientDrawable;
 import icyllis.modernui.view.Gravity;
@@ -116,6 +118,24 @@ public final class SettingsTabView extends AbsoluteLayout {
         toggleRow(rightContent, 0F, 8F * ROW_STEP, "coint_ui.settings.ui.ambient",
                 ClientPrefs.ambientFx(), ClientPrefs::setAmbientFx);
 
+        /* ------------------------------------------------------------- radio */
+        toggleRow(rightContent, 0F, 9F * ROW_STEP, "coint_ui.settings.radio.on",
+                RadioPlayer.isOn(), v -> {
+                    if (v != RadioPlayer.isOn()) RadioKeys.toggleRadio();
+                    rebuildScreen();
+                });
+
+        sliderRow(rightContent, 0F, 10F * ROW_STEP, "coint_ui.settings.radio.volume",
+                0, 100, ClientPrefs.radioVolume(), "%", pct -> {
+                    ClientPrefs.setRadioVolume(pct);
+                    RadioPlayer.setVolume(pct);
+                });
+
+        comboRow(rightContent, 0F, 11F * ROW_STEP, "coint_ui.settings.radio.key",
+                () -> com.coint.ui.client.KeyCapture.comboName(
+                        ClientPrefs.radioKey(), ClientPrefs.radioMods()),
+                ClientPrefs::setRadioCombo);
+
         int scalePct = ClientPrefs.uiScalePct();
         sliderRow(rightContent, 0F, 2F * ROW_STEP, "coint_ui.settings.menu.scale", 40, 200, scalePct, "%",
                 pct -> { ClientPrefs.setUiScalePct(pct); rebuildScreen(); },
@@ -139,7 +159,7 @@ public final class SettingsTabView extends AbsoluteLayout {
         // Text size preset is parked for now: the font picker is enough.
         // sizeRow(rightContent, 0F, 7F * ROW_STEP);
 
-        finishRightColumn(9);
+        finishRightColumn(12);
 
         /* ------------------------------------------------------------ buttons */
         AbsoluteLayout reset = pill(L10n.tr("coint_ui.settings.reset"), CYAN, 250F);
@@ -389,6 +409,63 @@ public final class SettingsTabView extends AbsoluteLayout {
             });
             card.addView(pill, at(pillW, 28F, startX + i * (pillW + gap), 6F));
         }
+    }
+
+    /** Label on the left, a combo (modifiers + key) capture field on the right. */
+    private void comboRow(AbsoluteLayout parent, float x, float top, String key,
+                          java.util.function.Supplier<String> valueText,
+                          java.util.function.BiConsumer<Integer, Integer> onCaptured) {
+        AbsoluteLayout card = rowCard(parent, x, top, COL_W);
+
+        TextView label = MuiUi.text(getContext(), L10n.tr(key), 17F * s, WHITE,
+                MuiUi.alumniBold());
+        label.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        card.addView(label, at(220F, ROW_H, 16F, 0F));
+
+        AbsoluteLayout field = new AbsoluteLayout(getContext());
+        GradientDrawable fieldBg = MuiUi.solid(0xFF071629, d(8));
+        fieldBg.setStroke(Math.max(1, d(1)), 0xFF2F6BD8);
+        field.setBackground(fieldBg);
+        field.setOnHoverListener((v, event) -> {
+            boolean in = event.getActionMasked() != MotionEvent.ACTION_HOVER_EXIT;
+            fieldBg.setStroke(Math.max(1, d(1)), in ? 0xFF62D7FF : 0xFF2F6BD8);
+            field.invalidate();
+            return false;
+        });
+
+        TextView value = MuiUi.text(getContext(),
+                com.coint.ui.client.KeyCapture.isComboPending() ? "..." : valueText.get(),
+                14F * s, CYAN, MuiUi.alumniBold());
+        value.setGravity(Gravity.CENTER);
+        field.addView(value, at(COL_W - 264F, 28F, 0F, 0F));
+        card.addView(field, at(COL_W - 264F, 28F, 232F, 6F));
+
+        Runnable begin = () -> {
+            UiSounds.click();
+            value.setText("...");
+            com.coint.ui.client.KeyCapture.beginCombo((capturedKey, mods) -> {
+                onCaptured.accept(capturedKey, mods);
+                post(SettingsTabView.this::rebuildScreen);
+            });
+        };
+
+        Runnable update = () -> post(() -> value.setText(
+                com.coint.ui.client.KeyCapture.isComboPending() ? "..." : valueText.get()));
+        com.coint.ui.client.KeyCapture.addListener(update);
+        card.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(View v) { }
+
+            @Override
+            public void onViewDetachedFromWindow(View v) {
+                com.coint.ui.client.KeyCapture.removeListener(update);
+            }
+        });
+
+        card.setOnClickListener(v -> begin.run());
+        field.setOnClickListener(v -> begin.run());
+        value.setOnClickListener(v -> begin.run());
+        label.setOnClickListener(v -> begin.run());
     }
 
     private void keyRow(AbsoluteLayout parent, float x, float top) {

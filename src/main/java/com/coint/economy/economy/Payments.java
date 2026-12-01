@@ -29,6 +29,11 @@ public final class Payments {
         EconomyNetwork.syncBalance(to);
 
         String amount = GluonMath.format(units);
+        com.coint.ui.discord.DiscordLog.economy("Перевод глюонов",
+                "**От:** " + from.getGameProfile().getName() + "\n"
+                        + "**Кому:** " + to.getGameProfile().getName() + "\n"
+                        + "**Сумма:** " + GluonMath.formatPlain(units) + " G\n"
+                        + "**Причина:** " + (reason == null || reason.isBlank() ? "—" : reason));
         from.sendSystemMessage(Component.literal(
                         "Переведено " + amount + " глюонов игроку " + to.getGameProfile().getName())
                 .withStyle(ChatFormatting.GOLD));

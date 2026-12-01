@@ -10,7 +10,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /**
  * ModernUI 3.13 removed {@code MuiModApi.addOnScrollListener}. COINT screens only need a global
  * "wheel moved" callback for their custom scroll areas, so this re-implements it on top of
- * NeoForge's {@link ScreenEvent.MouseScrolled.Post} and filters to ModernUI screens.
+ * NeoForge's {@link ScreenEvent.MouseScrolled.Pre} and filters to ModernUI screens.
  */
 public final class MuiScroll {
 
@@ -42,7 +42,7 @@ public final class MuiScroll {
         NeoForge.EVENT_BUS.addListener(MuiScroll::onScreenScrolled);
     }
 
-    private static void onScreenScrolled(ScreenEvent.MouseScrolled.Post event) {
+    private static void onScreenScrolled(ScreenEvent.MouseScrolled.Pre event) {
         if (!(event.getScreen() instanceof MuiScreen) || LISTENERS.isEmpty()) {
             return;
         }

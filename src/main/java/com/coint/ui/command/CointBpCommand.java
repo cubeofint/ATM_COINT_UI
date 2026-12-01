@@ -14,13 +14,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
 
 /** Admin command: /cointbp reset|set_lvl|giveprem|rmprem|giveexp|give_award|unclaim|create_free|create_prem */
-@EventBusSubscriber(modid = "coint_ui")
 public final class CointBpCommand {
     private CointBpCommand() {}
 

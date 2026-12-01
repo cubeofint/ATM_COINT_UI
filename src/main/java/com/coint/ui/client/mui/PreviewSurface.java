@@ -6,7 +6,6 @@ import icyllis.modernui.core.Context;
 import icyllis.modernui.mc.MinecraftSurfaceView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -16,7 +15,6 @@ import net.minecraft.world.entity.LivingEntity;
 public final class PreviewSurface extends MinecraftSurfaceView {
     private int surfaceW = 1;
     private int surfaceH = 1;
-
     public PreviewSurface(Context context) {
         super(context);
         setRenderer(new Renderer() {
@@ -49,13 +47,14 @@ public final class PreviewSurface extends MinecraftSurfaceView {
 
         Object snapshot = CosmeticPreview.begin(player.getUUID());
         try {
-            RenderSystem.setShaderColor(1F, 1F, 1F, Math.max(0F, Math.min(1F, alpha)));
-            // mouseX = -20 -> three-quarter pose.
-            InventoryScreen.renderEntityInInventoryFollowsAngle(g,
-                    cx - model, feet - model * 2, cx + model, feet, model, 0.0625F,
-                    (float) Math.toRadians(-20F), 0F, player);
-        } catch (Throwable ignored) {
-            // preview is optional
+            // Surfaces are composited with the view alpha; a stale near-zero alpha made the
+            // preview invisible. A preview is static content, so draw it fully opaque.
+            RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
+            // Three-quarter pose; the entity is drawn locally so ModernUI's surface scissor
+            // stays authoritative.
+            PlayerPreview.render(g, player, w, h, -20F, 1F);
+        } catch (Throwable error) {
+            com.coint.ui.CointUiMod.LOGGER.warn("[UI] player preview failed", error);
         } finally {
             CosmeticPreview.end(player.getUUID(), snapshot);
             RenderSystem.setShaderColor(1F, 1F, 1F, 1F);

@@ -673,7 +673,7 @@ public final class DesignFragment extends Fragment {
             panel.addView(logo, new AbsoluteLayout.LayoutParams(d(91), d(91), d(22), d(3)));
         }
 
-        addTextFixed(panel, "COINT GTO", 23.6F, MuiUi.brand(), WHITE,
+        addTextFixed(panel, "COINT ATM", 23.6F, MuiUi.brand(), WHITE,
                 d(126), d(28), d(223), d(23));
         addTextFixed(panel, "CUBE OF INTEREST", 21F, MuiUi.brandLight(), WHITE,
                 d(127), d(46), d(223), d(29));

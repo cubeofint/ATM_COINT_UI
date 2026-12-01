@@ -27,6 +27,8 @@ public final class EconomyEvents {
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             EconomyNetwork.syncBalance(player);
+            com.coint.economy.pricecalc.PriceCalcNetwork.syncPublicPrices(player);
+            com.coint.economy.pricecalc.PriceCalcNetwork.sendAccess(player);
             deliverPendingSales(player);
         }
     }

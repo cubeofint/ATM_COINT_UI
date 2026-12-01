@@ -543,42 +543,31 @@ public final class TerminalFragment extends Fragment {
         int lots = data() == null ? 0 : (mine ? ownLots().size() : consoleLots().size());
         boolean online = data() != null && data().meOnline();
         int types = data() == null ? 0 : data().meTypes();
-        int myTier = data() == null ? -1 : data().playerTier();
+        
 
-        // Compact "my tier" card, bottom aligned with the market list.
-        float cardY = BOTTOM - 10F - 240F;
+        // Compact console card: lots, ME types and online state. No era/tier block.
+        float cardY = BOTTOM - 10F - 150F;
         AbsoluteLayout card = new AbsoluteLayout(ctx);
         card.setBackground(EcoUi.card(CARD_TOP, CARD_BOTTOM, d(16F), d(1F), 0xFF1B3466));
 
-        card.addView(text(tr("МОЙ ТИР"), 10F, MUTED, TerminalFonts.condensed()),
-                at(LEFT_W - 32F, 16F, 16F, 18F));
         View statusDot = new View(ctx);
         statusDot.setBackground(EcoUi.solid(online ? SUCCESS : DANGER, d(4F)));
-        card.addView(statusDot, at(8F, 8F, LEFT_W - 92F, 20F));
-        card.addView(text(online ? tr("В СЕТИ") : tr("ОФЛАЙН"), 9F,
+        card.addView(statusDot, at(8F, 8F, 16F, 14F));
+        card.addView(text(online ? tr("В СЕТИ") : tr("ОФЛАЙН"), 10F,
                 online ? SUCCESS : DANGER, TerminalFonts.condensed()),
-                at(98F, 18F, LEFT_W - 80F, 17F));
-
-        card.addView(text(myTier < 0 ? "—" : TradeTiers.name(myTier), 30F,
-                tierColorIndex(myTier), TerminalFonts.bold()), at(LEFT_W - 32F, 42F, 16F, 40F));
-        card.addView(text(tr("Открывает больше товаров"), 10F, MUTED, TerminalFonts.body()),
-                at(LEFT_W - 32F, 18F, 16F, 90F));
-
-        View d2 = new View(ctx);
-        d2.setBackground(EcoUi.solid(CARD_EDGE, 0F));
-        card.addView(d2, at(LEFT_W - 32F, 1F, 16F, 118F));
+                at(18F, 14F, LEFT_W - 80F, 12F));
 
         card.addView(text(tr("ЛОТОВ"), 9F, MUTED, TerminalFonts.condensed()),
-                at(120F, 16F, 16F, 132F));
-        card.addView(text(lots + (mine ? " / " + data().maxLots() : ""), 16F, TEXT,
-                TerminalFonts.condensed()), at(120F, 22F, 16F, 148F));
+                at(LEFT_W - 32F, 16F, 16F, 44F));
+        card.addView(text(lots + (mine ? " / " + data().maxLots() : ""), 18F, TEXT,
+                TerminalFonts.condensed()), at(LEFT_W - 32F, 22F, 16F, 60F));
 
         card.addView(text(tr("В МЭ"), 9F, MUTED, TerminalFonts.condensed()),
-                at(120F, 16F, 16F, 180F));
-        card.addView(text(mine ? formatCount(types) + tr(" типов") : "—", 16F, NUMBERS,
-                TerminalFonts.condensed()), at(120F, 22F, 16F, 196F));
+                at(LEFT_W - 32F, 16F, 16F, 96F));
+        card.addView(text(mine ? formatCount(types) + tr(" типов") : "—", 18F, NUMBERS,
+                TerminalFonts.condensed()), at(LEFT_W - 32F, 22F, 16F, 112F));
 
-        panel.addView(card, at(LEFT_W, 240F, LEFT_X, cardY));
+        panel.addView(card, at(LEFT_W, 150F, LEFT_X, cardY));
     }
 
     /** A left-column tab: icon + label, filled when active. */
@@ -832,7 +821,6 @@ public final class TerminalFragment extends Fragment {
         rowName.setSingleLine(true);
         rowName.setEllipsize(icyllis.modernui.text.TextUtils.TruncateAt.END);
         card.addView(rowName, at(330F, 26F, 84F, 12F));
-        card.addView(tierChip(entry.tier(), 80F), at(80F, 22F, 84F, 44F));
 
         TextView price = text(money(entry.price()) + " G", 22F, GOLD, TerminalFonts.condensed());
         price.setGravity(Gravity.CENTER);
@@ -977,21 +965,6 @@ public final class TerminalFragment extends Fragment {
         EditText limit = field("64", 224F, 46F, "64");
         editor.addView(limit, at(224F, 46F, 800F, 142F));
 
-        AbsoluteLayout tier = button(tr("ТИР: ") + tierLabel(currentTier()), 224F, 46F, false);
-        editorTierButton = tier;
-        editorTierLabelView = (TextView) tier.getChildAt(0);
-        styleTierButton(tier, currentTier());
-        tierClick(tier,
-                () -> {
-                    newTierIndex = nextTierIndex(1);
-                    applyEditorTier();
-                },
-                () -> {
-                    newTierIndex = nextTierIndex(-1);
-                    applyEditorTier();
-                });
-        editor.addView(tier, at(224F, 46F, 560F, 200F));
-
         AbsoluteLayout publish = button("ОПУБЛИКОВАТЬ ЛОТ", 464F, 50F, true);
         publish.setOnClickListener(v -> {
             if (pickerItem.isEmpty()) {
@@ -999,14 +972,10 @@ public final class TerminalFragment extends Fragment {
             }
             long unitPrice = parse(priceField.getText().toString());
             int cap = (int) Math.max(1L, Math.min(65_536L, parseLimit(limit.getText().toString())));
-            TerminalOfferPacket.add(data.selfPos(), pickerItem, unitPrice, currentTier(), cap,
+            TerminalOfferPacket.add(data.selfPos(), pickerItem, unitPrice, "", cap,
                     pickerSource);
         });
         editor.addView(publish, at(464F, 50F, 560F, 258F));
-
-        editor.addView(text("Тир подставляется по предмету автоматически. "
-                        + "ЛКМ — эпоха вперёд, ПКМ — назад, если нужно поправить.",
-                12F, MUTED, TerminalFonts.body()), at(464F, 44F, 560F, 314F));
 
         label(panel, "МОИ ЛОТЫ", 14F, MUTED, TerminalFonts.condensed(),
                 CENTER_X, 558F, 260F, 30F);
@@ -1125,7 +1094,7 @@ public final class TerminalFragment extends Fragment {
         name.setSingleLine(true);
         name.setEllipsize(icyllis.modernui.text.TextUtils.TruncateAt.END);
         card.addView(name, at(520F, 26F, 82F, 10F));
-        card.addView(text(tr("Цена: ") + money(entry.price()) + " G · " + tierLabel(entry.tier())
+        card.addView(text(tr("Цена: ") + money(entry.price())
                         + " · " + tr("В МЭ: ") + formatCount(entry.stock()),
                 12F, NUMBERS, TerminalFonts.body()), at(520F, 22F, 82F, 42F));
 
@@ -1162,7 +1131,7 @@ public final class TerminalFragment extends Fragment {
         AbsoluteLayout card = new AbsoluteLayout(ctx);
         card.setBackground(EcoUi.card(CARD_TOP, CARD_BOTTOM, d(14F), d(1F), CARD_EDGE));
         attachTooltip(card, entry.item(), Component.literal(tr("В МЭ: ")
-                + formatCount(entry.stock()) + tr(" шт") + " · " + tierLabel(entry.tier())));
+                + formatCount(entry.stock()) + tr(" шт")));
 
         View accent = new View(ctx);
         accent.setBackground(EcoUi.solid(tierColor(entry.tier()), 0F));
@@ -1185,8 +1154,7 @@ public final class TerminalFragment extends Fragment {
         String state = entry.offline() ? tr("ОФЛАЙН")
                 : entry.stock() <= 0L ? tr("НЕТ В МЭ") : tr("АКТИВЕН");
         int stateColor = entry.offline() ? MUTED : entry.stock() <= 0L ? DANGER : SUCCESS;
-        card.addView(text(state + " · " + formatCount(entry.stock()) + tr(" шт · ")
-                        + tierLabel(entry.tier()), 10F, stateColor, TerminalFonts.body()),
+        card.addView(text(state + " · " + formatCount(entry.stock()) + tr(" шт · "), 10F, stateColor, TerminalFonts.body()),
                 at(360F, 16F, 62F, 28F));
 
         EditText price = field(GluonMath.formatPlain(entry.price()), 130F, 32F, tr("цена"));
@@ -1195,17 +1163,8 @@ public final class TerminalFragment extends Fragment {
         AbsoluteLayout apply = button("✓", 32F, 32F, false);
         apply.setOnClickListener(v -> TerminalOfferPacket.update(
                 openConsole(), entry.offerIndex(),
-                parse(price.getText().toString()), entry.tier(), entry.limit(), entry.item()));
+                parse(price.getText().toString()), "", entry.limit(), entry.item()));
         card.addView(apply, at(32F, 32F, 568F, 12F));
-
-        AbsoluteLayout tier = button(tr("ТИР: ") + tierLabel(entry.tier()), 140F, 32F, false);
-        styleTierButton(tier, entry.tier());
-        tierClick(tier,
-                () -> TerminalOfferPacket.cycleTier(openConsole(), entry.offerIndex(), 1,
-                        entry.item()),
-                () -> TerminalOfferPacket.cycleTier(openConsole(), entry.offerIndex(), -1,
-                        entry.item()));
-        card.addView(tier, at(140F, 32F, 606F, 12F));
 
         AbsoluteLayout remove = button("СНЯТЬ ЛОТ", 150F, 32F, false);
         TextView removeLabel = (TextView) remove.getChildAt(0);
@@ -1609,21 +1568,6 @@ public final class TerminalFragment extends Fragment {
         buyQtyField = field("64", 224F, 46F, "64");
         editor.addView(buyQtyField, at(224F, 46F, 800F, 142F));
 
-        AbsoluteLayout tier = button(tr("ТИР: ") + tierLabel(currentBuyTier()), 224F, 46F, false);
-        buyTierButton = tier;
-        buyTierLabelView = (TextView) tier.getChildAt(0);
-        styleTierButton(tier, currentBuyTier());
-        tierClick(tier,
-                () -> {
-                    buyTierIndex = nextBuyTierIndex(1);
-                    applyBuyTier();
-                },
-                () -> {
-                    buyTierIndex = nextBuyTierIndex(-1);
-                    applyBuyTier();
-                });
-        editor.addView(tier, at(224F, 46F, 560F, 200F));
-
         AbsoluteLayout publish = button("СОЗДАТЬ ЗАЯВКУ", 464F, 50F, true);
         publish.setOnClickListener(v -> {
             if (pickerItem.isEmpty()) {
@@ -1632,7 +1576,7 @@ public final class TerminalFragment extends Fragment {
             long unitPrice = parse(buyPriceField == null ? "" : buyPriceField.getText().toString());
             int wanted = (int) parseLimit(buyQtyField == null ? "64"
                     : buyQtyField.getText().toString());
-            TerminalBuyOrderPacket.add(data.selfPos(), pickerItem, unitPrice, currentBuyTier(),
+            TerminalBuyOrderPacket.add(data.selfPos(), pickerItem, unitPrice, "",
                     wanted);
         });
         editor.addView(publish, at(464F, 50F, 560F, 258F));
@@ -1761,7 +1705,7 @@ public final class TerminalFragment extends Fragment {
         card.addView(name, at(430F, 22F, 64F, 5F));
 
         String line = money(entry.price()) + " " + tr("G/шт") + " · " + tr("осталось ")
-                + formatCount(entry.remaining()) + tr(" шт") + " · " + tierLabel(entry.tier());
+                + formatCount(entry.remaining()) + tr(" шт");
         card.addView(text(line, 11F, NUMBERS, TerminalFonts.body()), at(520F, 18F, 64F, 30F));
 
         String who = entry.own() ? tr("ТЫ") : entry.buyer().isBlank() ? "—" : entry.buyer();
@@ -1944,7 +1888,6 @@ public final class TerminalFragment extends Fragment {
 
         card.addView(text(tr("Скупщик: ") + (entry.buyer().isBlank() ? "—" : entry.buyer()),
                 12F, MUTED, TerminalFonts.body()), at(150F, 24F, 20F, 312F));
-        card.addView(tierChip(entry.tier(), 84F, 26F), at(84F, 26F, 232F, 310F));
 
         card.addView(text(tr("ЦЕНА ЗА 1 ШТ"), 10F, MUTED, TerminalFonts.condensed()),
                 at(150F, 16F, 20F, 348F));
@@ -2181,7 +2124,6 @@ public final class TerminalFragment extends Fragment {
         sellerView.setSingleLine(true);
         sellerView.setEllipsize(icyllis.modernui.text.TextUtils.TruncateAt.END);
         card.addView(sellerView, at(182F, 26F, 34F, 340F));
-        card.addView(tierChip(entry.tier(), 84F, 26F), at(84F, 26F, 232F, 340F));
 
         // Price as a readable list, like the reference: unit price and one stack.
         int stack = Math.max(1, Math.min(64, entry.item().getMaxStackSize()));
@@ -2563,8 +2505,7 @@ public final class TerminalFragment extends Fragment {
     }
 
     private boolean tierTooHigh(CatalogEntry entry) {
-        int required = TradeTiers.index(entry.tier());
-        return required >= 0 && data() != null && data().playerTier() < required;
+        return false;
     }
 
     private String buyBlockReason(CatalogEntry entry) {

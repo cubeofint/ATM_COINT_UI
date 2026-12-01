@@ -7,7 +7,6 @@ import icyllis.modernui.core.Context;
 import icyllis.modernui.mc.MinecraftSurfaceView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.level.Level;
 
 /** Live 3/4 portrait of the contract NPC for the board window. */
@@ -55,11 +54,11 @@ public final class NpcPortraitSurface extends MinecraftSurfaceView {
         int feet = Math.round(h * 0.96F);
         int model = Math.max(16, Math.round(Math.min(w / 2.05F, h / 2.0F)));
 
-        RenderSystem.setShaderColor(1F, 1F, 1F, Math.max(0F, Math.min(1F, alpha)));
+        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         try {
-            InventoryScreen.renderEntityInInventoryFollowsAngle(
-                    graphics, cx - model, feet - model * 2, cx + model, feet, model, 0.0625F,
-                    (float) Math.toRadians(-20F), 0F, dummy);
+            com.coint.ui.client.mui.PlayerPreview.render(graphics, dummy, w, h, -20F, 1F);
+        } catch (Throwable error) {
+            com.coint.ui.CointUiMod.LOGGER.warn("[UI] npc portrait failed", error);
         } finally {
             RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         }

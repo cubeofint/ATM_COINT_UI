@@ -90,7 +90,7 @@ public final class ItemSurface extends MinecraftSurfaceView {
 
     /** Draws the model (and the stack count) once, in this surface's local coordinates. */
     private void paint(GuiGraphics g, float w, float h, float size, float k, float alpha) {
-        RenderSystem.setShaderColor(1F, 1F, 1F, Math.max(0F, Math.min(1F, alpha)));
+        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         g.pose().pushPose();
         g.pose().translate(w / 2F, h / 2F, 0F);
 

@@ -48,6 +48,14 @@ public final class CosmeticOwnership {
     }
 
     public static void grant(ServerPlayer player, String id) {
+        grant(player, id, "Выдача");
+    }
+
+    /**
+     * Grants a cosmetic and writes an audit line. {@code source} is the reason shown in Discord
+     * ("Боевой пропуск", "Покупка (магазин)", "Выдача (админ)").
+     */
+    public static void grant(ServerPlayer player, String id, String source) {
         migrate(player);
         if (contains(player, id)) {
             return;
@@ -55,6 +63,11 @@ public final class CosmeticOwnership {
         ListTag list = player.getPersistentData().getList(KEY, Tag.TAG_STRING).copy();
         list.add(StringTag.valueOf(id));
         player.getPersistentData().put(KEY, list);
+        com.coint.ui.discord.DiscordLog.cosmetic("Косметика получена",
+                "**Игрок:** " + player.getGameProfile().getName() + "\n"
+                        + "**Предмет:** `" + id + "`\n"
+                        + "**Источник:** " + (source == null || source.isBlank()
+                        ? "Выдача" : source));
     }
 
     public static void revoke(ServerPlayer player, String id) {

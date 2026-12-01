@@ -53,9 +53,10 @@ public final class PriceImporter {
             "minecraft:blaze_rod", "minecraft:glass", "minecraft:clay_ball",
             "minecraft:flint", "minecraft:stone", "minecraft:cobblestone",
             "minecraft:andesite", "minecraft:granite", "minecraft:diorite",
-            "gtceu:steel_ingot", "gtceu:aluminium_ingot", "gtceu:tin_ingot",
-            "gtceu:lead_ingot", "gtceu:silver_ingot", "gtceu:zinc_ingot",
-            "gtceu:silicon_ingot", "gtceu:bronze_ingot", "gtceu:brass_ingot"
+            "mekanism:ingot_steel", "mekanism:ingot_osmium", "mekanism:ingot_tin",
+            "mekanism:ingot_lead", "mekanism:ingot_uranium", "mekanism:ingot_bronze",
+            "immersiveengineering:ingot_aluminum", "immersiveengineering:ingot_silver",
+            "immersiveengineering:ingot_nickel"
     };
 
     private static volatile String resolvedDirectory = "";

@@ -110,7 +110,7 @@ public final class CosmeticCommands {
         }
         for (ServerPlayer target : targets) {
             if (grant) {
-                CosmeticOwnership.grant(target, id);
+                CosmeticOwnership.grant(target, id, "Выдача (админ)");
             } else {
                 CosmeticOwnership.revoke(target, id);
                 if (item instanceof CosmeticItem cosmetic) {
@@ -152,7 +152,7 @@ public final class CosmeticCommands {
             return 0;
         }
         if (grant) {
-            CosmeticOwnership.grant(target, id);
+            CosmeticOwnership.grant(target, id, "Выдача (админ)");
         } else {
             CosmeticOwnership.revoke(target, id);
             // If it is currently worn, take it off so it stops rendering.

@@ -72,7 +72,7 @@ public final class BpTabView extends AbsoluteLayout {
     private static final int GREEN = 0xFF2FE18A;
     private static final int GOLD = 0xFFFFD166;
 
-    private static final String PREMIUM_URL = "https://cubeofinterest.ru/shop/categories/gto";
+    private static final String PREMIUM_URL = "https://cubeofinterest.ru/shop/catalog/servers/9?privilege=emerald-atm10";
     private static final java.time.LocalDateTime SEASON_END =
             java.time.LocalDateTime.of(2026, 12, 31, 23, 59, 59);
     /** Season start: used only for the header progress line. */

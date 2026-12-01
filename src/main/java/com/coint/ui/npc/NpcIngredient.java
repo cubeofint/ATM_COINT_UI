@@ -6,8 +6,8 @@ import net.minecraft.world.item.ItemStack;
  * One line of a contract as shown in the UI.
  *
  * <p>{@code fluidId} is empty for item contracts. Fluid contracts are measured in mB and can be
- * paid with any container item that holds the fluid (small cell, large cell, universal cell,
- * drum or any other {@code IFluidHandlerItem}).</p>
+ * paid with any container item that holds the fluid (a tank, a bucket or any other
+ * {@code IFluidHandlerItem}).</p>
  *
  * <p>{@code stack} carries the exact item with NBT for admin-defined contracts; it is empty for
  * built-in item lines that match by item id only.</p>

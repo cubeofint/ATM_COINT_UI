@@ -30,7 +30,18 @@ public final class CosmeticGrants {
     }
 
     public static void unlock(ServerPlayer player, String id) {
-        invoke("grant", player, id);
+        unlock(player, id, "Выдача");
+    }
+
+    /** Grants a cosmetic with an audit source ("Боевой пропуск", "Выдача (админ)"). */
+    public static void unlock(ServerPlayer player, String id, String source) {
+        try {
+            Method method = Class.forName("com.coint.cosmetics.api.CosmeticOwnership")
+                    .getMethod("grant", ServerPlayer.class, String.class, String.class);
+            method.invoke(null, player, id, source);
+        } catch (Throwable ignored) {
+            invoke("grant", player, id);
+        }
     }
 
     public static void revoke(ServerPlayer player, String id) {

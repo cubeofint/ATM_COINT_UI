@@ -2,7 +2,7 @@
   "providers": [
     {
       "type": "ttf",
-      "file": "coint_ui:font/PaluiSPDemo-Bold.ttf",
+      "file": "coint_ui:font/palui-sp-demo-bold.ttf",
       "oversample": 4
     }
   ]

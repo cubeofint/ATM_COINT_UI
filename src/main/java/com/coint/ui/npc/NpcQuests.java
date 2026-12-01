@@ -60,7 +60,7 @@ public final class NpcQuests {
     private static final String DECK_POS = "deckPos";
     private static final String DECK_VER = "deckVer";
     /** Bump when the pool changes enough that old rotations should be rebuilt. */
-    private static final int DECK_VERSION = 3;
+    private static final int DECK_VERSION = 4;
     private static final ZoneId MSK = ZoneId.of("Europe/Moscow");
 
     public enum Result {
@@ -120,7 +120,6 @@ public final class NpcQuests {
         CompoundTag board = board(player, npcId);
         ensureDay(player, board, npcId);
 
-        int playerTier = NpcTiers.of(player);
         List<NpcMenuData.Entry> entries = new ArrayList<>(SLOTS);
         for (int i = 0; i < SLOTS; i++) {
             CompoundTag slot = board.getCompound("s" + i);
@@ -142,13 +141,13 @@ public final class NpcQuests {
                         line.stack() == null ? net.minecraft.world.item.ItemStack.EMPTY : line.stack()));
             }
             boolean done = (board.getInt(DONE) & (1 << i)) != 0;
-            boolean tierOk = playerTier < 0 || playerTier >= tierIndex;
+            boolean tierOk = true;
             entries.add(new NpcMenuData.Entry(i, slotKind, List.copyOf(ingredients),
                     true, done, tierOk, tier, slot.getInt("xp"), slot.getInt("g"),
                     slot.getString("title"), slot.getString("desc"), readRewards(slot)));
         }
         int picksLeft = Math.max(0, picksTotal(player) - board.getInt(PICKS_USED));
-        return new NpcMenuData(npcId, NpcTiers.name(playerTier), playerTier,
+        return new NpcMenuData(npcId, "", 0,
                 picksLeft, picksTotal(player), entries);
     }
 
@@ -178,10 +177,6 @@ public final class NpcQuests {
         CompoundTag entry = board.getCompound("s" + slot);
         if (!entry.getBoolean("revealed")) return Result.HIDDEN;
         if ((board.getInt(DONE) & (1 << slot)) != 0) return Result.DONE;
-
-        int playerTier = NpcTiers.of(player);
-        int tierIndex = entry.getInt("tierIndex");
-        if (playerTier >= 0 && playerTier < tierIndex) return Result.TIER;
 
         List<NpcContracts.Line> lines = readLines(entry);
         if (lines.isEmpty()) return Result.HIDDEN;
@@ -219,11 +214,59 @@ public final class NpcQuests {
             }
         }
         giveRewardItems(player, readRewards(entry));
+
+        StringBuilder contractLog = new StringBuilder();
+        contractLog.append("**Игрок:** ").append(player.getGameProfile().getName()).append('\n');
+        contractLog.append("**NPC:** ").append(npcName(npcId)).append('\n');
+        String contractTitle = entry.getString("title");
+        String contractKind = entry.getString("kind");
+        contractLog.append("**Контракт:** ").append(contractTitle.isBlank()
+                ? (contractKind.isBlank() ? "контракт" : contractKind) : contractTitle).append('\n');
+        contractLog.append("**Условия:**\n");
+        for (NpcContracts.Line line : lines) {
+            contractLog.append("• ");
+            if (line.fluid()) {
+                contractLog.append(line.amount()).append(" mB `")
+                        .append(line.fluidId()).append("`\n");
+            } else {
+                contractLog.append(line.amount()).append(" × ")
+                        .append(com.coint.economy.trade.ItemNames.display(contractStack(line)))
+                        .append(" (`").append(line.itemId()).append("`)\n");
+            }
+        }
+        contractLog.append("**Награда:** +").append(xp).append(" XP, +")
+                .append(g).append(" G");
+        com.coint.ui.discord.DiscordLog.quests("Контракт NPC выполнен", contractLog.toString());
+
         Wallet.sendState(player);
         com.coint.ui.data.Achievements.add(player,
                 com.coint.ui.data.Quests.Metric.CONTRACTS, 1);
         board.putInt(DONE, board.getInt(DONE) | (1 << slot));
         return Result.OK;
+    }
+
+    private static String npcName(String npcId) {
+        if (npcId == null) return "?";
+        return switch (npcId.toLowerCase(java.util.Locale.ROOT)) {
+            case "engineer" -> "Инженер";
+            case "chemist" -> "Химик";
+            case "geologist" -> "Геолог";
+            case "witch" -> "Ведьма";
+            default -> npcId;
+        };
+    }
+
+    private static net.minecraft.world.item.ItemStack contractStack(NpcContracts.Line line) {
+        if (line.stack() != null && !line.stack().isEmpty()) return line.stack();
+        try {
+            var rl = net.minecraft.resources.ResourceLocation.tryParse(line.itemId());
+            var item = rl == null ? null
+                    : net.minecraft.core.registries.BuiltInRegistries.ITEM.get(rl);
+            return item == null ? net.minecraft.world.item.ItemStack.EMPTY
+                    : new net.minecraft.world.item.ItemStack(item);
+        } catch (Throwable ignored) {
+            return net.minecraft.world.item.ItemStack.EMPTY;
+        }
     }
 
     public static NpcEntity npcNear(ServerPlayer player, String npcId) {
@@ -264,15 +307,11 @@ public final class NpcQuests {
         return true;
     }
 
-    private static NpcContracts.Proto fallbackProto(int lv) {
-        if (NpcContracts.itemExists("gtceu:lv_electric_motor")) {
-            return new NpcContracts.Proto("motor",
-                    List.of(new NpcContracts.Line("gtceu:lv_electric_motor", "", 8)),
-                    100, 50, "LV", lv);
-        }
-        return new NpcContracts.Proto("geo_stone",
-                List.of(new NpcContracts.Line("minecraft:stone", "", 64)),
-                60, 30, "LV", lv);
+    private static NpcContracts.Proto fallbackProto() {
+        String id = NpcContracts.itemExists("mekanism:raw_osmium")
+                ? "mekanism:raw_osmium" : "minecraft:stone";
+        return new NpcContracts.Proto("geo_common",
+                List.of(new NpcContracts.Line(id, "", 64)), 60, 30);
     }
 
     /** Stable identity of a generated contract, used by the no-repeat deck. */
@@ -306,18 +345,14 @@ public final class NpcQuests {
     }
 
     private static void resetBoard(ServerPlayer player, CompoundTag board, String today, String npcId) {
-        int playerTier = NpcTiers.of(player);
-        int lv = lvIndex();
-        int start = playerTier < 0 ? lv : Math.max(playerTier, lv);
-
         List<NpcContracts.Proto> pool = new ArrayList<>(
-                ContractStore.offers(NpcKind.of(npcId), start));
+                ContractStore.offers(NpcKind.of(npcId)));
         Map<String, NpcContracts.Proto> bySig = new LinkedHashMap<>();
         for (NpcContracts.Proto proto : pool) {
             bySig.putIfAbsent(signature(proto), proto);
         }
         if (bySig.isEmpty()) {
-            NpcContracts.Proto fallback = fallbackProto(lv);
+            NpcContracts.Proto fallback = fallbackProto();
             bySig.put(signature(fallback), fallback);
         }
 
@@ -375,8 +410,8 @@ public final class NpcQuests {
             NpcContracts.Proto proto = chosen.get(i);
             CompoundTag slot = new CompoundTag();
             slot.putString("kind", proto.kind());
-            slot.putString("tier", proto.tier());
-            slot.putInt("tierIndex", proto.tierIndex());
+            slot.putString("tier", "");
+            slot.putInt("tierIndex", 0);
             slot.putInt("xp", proto.xp());
             slot.putInt("g", proto.g());
             slot.putString("title", proto.title() == null ? "" : proto.title());
@@ -671,11 +706,6 @@ public final class NpcQuests {
         CompoundTag data = player.getPersistentData();
         if (!data.contains(ROOT, Tag.TAG_COMPOUND)) data.put(ROOT, new CompoundTag());
         return data.getCompound(ROOT);
-    }
-
-    private static int lvIndex() {
-        int lv = NpcTiers.index("lv");
-        return lv < 0 ? 0 : lv;
     }
 
     @SubscribeEvent

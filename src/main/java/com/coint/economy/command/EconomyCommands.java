@@ -422,6 +422,11 @@ public final class EconomyCommands {
             if (done) {
                 ok++;
                 EconomyNetwork.syncBalance(target);
+                com.coint.ui.discord.DiscordLog.admin(
+                        grant ? "Начисление глюонов" : "Списание глюонов",
+                        "**Игрок:** " + target.getGameProfile().getName() + "\n"
+                                + "**Сумма:** " + GluonMath.formatPlain(units) + " G\n"
+                                + "**Админ:** " + ctx.getSource().getTextName());
                 target.sendSystemMessage(Component.literal(
                                 (grant ? "Вам начислено " : "У вас списано ") + GluonMath.format(units))
                         .withStyle(grant ? ChatFormatting.GOLD : ChatFormatting.RED));
