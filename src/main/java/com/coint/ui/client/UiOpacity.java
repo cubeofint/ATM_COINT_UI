@@ -20,6 +20,8 @@ public final class UiOpacity {
     }
 
     private static void walk(View view, int alpha) {
+        // Case cards keep their own full opacity: the reel/rarity tints must not be dimmed.
+        if (view instanceof com.coint.ui.client.mui.CasesTabView) return;
         Drawable bg = view.getBackground();
         if (bg != null) {
             bg.setAlpha(alpha);

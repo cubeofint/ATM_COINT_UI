@@ -73,6 +73,30 @@ public final class MuiDashboard {
         }
     }
 
+    /** Case showcase (reward pool) opened from the cases tab. */
+    public static boolean openCase(String caseId) {
+        try {
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            mc.execute(() -> openScreen(new com.coint.ui.client.mui.CaseOpenFragment(caseId)));
+            return true;
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.warn("[MUI] cannot open case: {}", t.toString());
+            return false;
+        }
+    }
+
+    /** Opens the main menu directly on the Cases tab. */
+    public static boolean openCases() {
+        try {
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            mc.execute(() -> openScreen(new DesignFragment().initialTab(2)));
+            return true;
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.warn("[MUI] cannot open cases: {}", t.toString());
+            return false;
+        }
+    }
+
     private static void openScreen(icyllis.modernui.fragment.Fragment fragment) {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         mc.setScreen(icyllis.modernui.mc.MuiModApi.get().createScreen(fragment, CALLBACK));

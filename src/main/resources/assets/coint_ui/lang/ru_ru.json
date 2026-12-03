@@ -547,5 +547,8 @@
   "coint_ui.radio.cursor_hint": "Зажми %s — курсор для виджета",
   "key.coint_economy.calculate_price": "Расчёт цены",
   "key.coint_economy.set_min_price": "Минимальная цена",
-  "key.categories.coint_economy": "COINT: Цены"
+  "key.categories.coint_economy": "COINT: Цены",
+  "coint_ui.tab.cases": "Кейсы",
+  "coint_ui.cases.title": "Кейсы",
+  "coint_ui.cases.subtitle": "Цифровые кейсы с наградами. Открывай и забирай добычу."
 }

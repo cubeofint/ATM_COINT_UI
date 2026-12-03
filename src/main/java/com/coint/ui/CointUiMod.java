@@ -25,5 +25,6 @@ public class CointUiMod {
         com.coint.ui.network.BpNetwork.register(event);
         com.coint.ui.network.NpcNetwork.register(event);
         com.coint.economy.pricecalc.PriceCalcNetwork.register(event);
+        com.coint.ui.network.CaseNetwork.register(event);
     }
 }

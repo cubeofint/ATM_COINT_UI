@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "note": "ATM10 case pools. Item ids are verified against All the Mods 10 8.2; cases are virtual and never become items.",
+  "cases": [
+    {
+      "id": "scrap",
+      "name": "Базовый кейс",
+      "grade": "common",
+      "icon": "minecraft:iron_ingot",
+      "rolls": 1,
+      "pool": [
+        { "item": "minecraft:iron_ingot", "min": 8, "max": 16, "weight": 30 },
+        { "item": "minecraft:copper_ingot", "min": 8, "max": 16, "weight": 30 },
+        { "item": "minecraft:redstone", "min": 8, "max": 16, "weight": 24 },
+        { "item": "minecraft:lapis_lazuli", "min": 4, "max": 8, "weight": 18 },
+        { "item": "minecraft:quartz", "min": 4, "max": 8, "weight": 16 },
+        { "item": "immersiveengineering:ingot_aluminum", "min": 4, "max": 8, "weight": 14 },
+        { "item": "mekanism:ingot_tin", "min": 4, "max": 8, "weight": 14 },
+        { "item": "mekanism:enriched_iron", "min": 4, "max": 8, "weight": 10 },
+        { "item": "ae2:certus_quartz_crystal", "min": 4, "max": 8, "weight": 8 },
+        { "item": "mekanism:basic_control_circuit", "min": 2, "max": 4, "weight": 6 },
+        { "item": "minecraft:diamond", "min": 1, "max": 2, "weight": 3, "rarity": "rare" }
+      ]
+    },
+    {
+      "id": "industrial",
+      "name": "Промышленный кейс",
+      "grade": "uncommon",
+      "icon": "mekanism:steel_casing",
+      "rolls": 1,
+      "pool": [
+        { "item": "mekanism:ingot_steel", "min": 8, "max": 16, "weight": 24 },
+        { "item": "mekanism:ingot_osmium", "min": 8, "max": 16, "weight": 22 },
+        { "item": "immersiveengineering:component_iron", "min": 4, "max": 8, "weight": 18 },
+        { "item": "mekanism:enriched_gold", "min": 4, "max": 8, "weight": 16 },
+        { "item": "mekanism:alloy_infused", "min": 4, "max": 8, "weight": 14 },
+        { "item": "immersiveengineering:component_steel", "min": 2, "max": 4, "weight": 12 },
+        { "item": "ae2:fluix_crystal", "min": 4, "max": 8, "weight": 12 },
+        { "item": "ae2:logic_processor", "min": 2, "max": 4, "weight": 10 },
+        { "item": "powah:capacitor_basic", "min": 2, "max": 4, "weight": 8 },
+        { "item": "mekanism:advanced_control_circuit", "min": 1, "max": 2, "weight": 6, "rarity": "rare" },
+        { "item": "minecraft:ender_pearl", "min": 2, "max": 4, "weight": 5, "rarity": "rare" }
+      ]
+    },
+    {
+      "id": "advanced",
+      "name": "Продвинутый кейс",
+      "grade": "rare",
+      "icon": "ae2:controller",
+      "rolls": 1,
+      "pool": [
+        { "item": "mekanism:alloy_reinforced", "min": 4, "max": 8, "weight": 18 },
+        { "item": "mekanism:enriched_diamond", "min": 4, "max": 8, "weight": 16 },
+        { "item": "ae2:calculation_processor", "min": 2, "max": 4, "weight": 14 },
+        { "item": "immersiveengineering:component_electronic", "min": 2, "max": 4, "weight": 12 },
+        { "item": "powah:thermoelectric_plate", "min": 2, "max": 4, "weight": 10 },
+        { "item": "mekanism:elite_control_circuit", "min": 1, "max": 2, "weight": 8, "rarity": "rare" },
+        { "item": "ae2:engineering_processor", "min": 2, "max": 4, "weight": 8, "rarity": "rare" },
+        { "item": "mysticalagriculture:prudentium_essence", "min": 4, "max": 8, "weight": 8 },
+        { "item": "powah:crystal_blazing", "min": 2, "max": 4, "weight": 6, "rarity": "rare" },
+        { "item": "ars_nouveau:source_gem", "min": 4, "max": 8, "weight": 6 },
+        { "item": "allthemodium:raw_allthemodium", "min": 2, "max": 4, "weight": 3, "rarity": "legendary" },
+        { "item": "occultism:iesnium_ingot", "min": 1, "max": 2, "weight": 2, "rarity": "legendary" }
+      ]
+    },
+    {
+      "id": "elite",
+      "name": "Элитный кейс",
+      "grade": "epic",
+      "icon": "mekanism:ultimate_control_circuit",
+      "rolls": 1,
+      "pool": [
+        { "item": "mekanism:alloy_atomic", "min": 2, "max": 4, "weight": 16 },
+        { "item": "mekanism:ingot_refined_obsidian", "min": 4, "max": 8, "weight": 14 },
+        { "item": "powah:crystal_niotic", "min": 2, "max": 4, "weight": 12 },
+        { "item": "ae2:quantum_ring", "min": 1, "max": 2, "weight": 10, "rarity": "rare" },
+        { "item": "ae2:wireless_crafting_terminal", "min": 1, "max": 1, "weight": 8, "rarity": "rare" },
+        { "item": "mysticalagriculture:imperium_essence", "min": 4, "max": 8, "weight": 10 },
+        { "item": "naturesaura:sky_ingot", "min": 2, "max": 4, "weight": 8 },
+        { "item": "evilcraft:dark_power_gem", "min": 2, "max": 4, "weight": 8 },
+        { "item": "occultism:spirit_attuned_gem", "min": 2, "max": 4, "weight": 8 },
+        { "item": "undergarden:forgotten_ingot", "min": 4, "max": 8, "weight": 6 },
+        { "item": "allthemodium:vibranium_ingot", "min": 1, "max": 2, "weight": 4, "rarity": "legendary" },
+        { "item": "mekanism:pellet_polonium", "min": 1, "max": 1, "weight": 2, "rarity": "legendary" }
+      ]
+    },
+    {
+      "id": "legendary",
+      "name": "Легендарный кейс",
+      "grade": "legendary",
+      "icon": "allthemodium:unobtainium_ingot",
+      "rolls": 1,
+      "pool": [
+        { "item": "allthemodium:allthemodium_ingot", "min": 4, "max": 8, "weight": 18 },
+        { "item": "mekanism:pellet_plutonium", "min": 1, "max": 2, "weight": 14 },
+        { "item": "powah:crystal_nitro", "min": 2, "max": 4, "weight": 12 },
+        { "item": "mysticalagriculture:supremium_essence", "min": 4, "max": 8, "weight": 12 },
+        { "item": "mysticalagriculture:supremium_ingot", "min": 2, "max": 4, "weight": 8, "rarity": "rare" },
+        { "item": "evilcraft:origins_of_darkness", "min": 1, "max": 1, "weight": 6, "rarity": "rare" },
+        { "item": "naturesaura:eye_improved", "min": 1, "max": 1, "weight": 6, "rarity": "rare" },
+        { "item": "ars_nouveau:archmage_spell_book", "min": 1, "max": 1, "weight": 4, "rarity": "legendary" },
+        { "item": "allthemodium:vibranium_ingot", "min": 2, "max": 4, "weight": 6, "rarity": "legendary" },
+        { "item": "allthemodium:unobtainium_ingot", "min": 1, "max": 2, "weight": 3, "rarity": "legendary" },
+        { "item": "allthemodium:unobtainium_vibranium_alloy_ingot", "min": 1, "max": 2, "weight": 2, "rarity": "legendary" },
+        { "item": "mekanism:pellet_antimatter", "min": 1, "max": 1, "weight": 1, "rarity": "legendary" }
+      ]
+    }
+  ]
+}

@@ -547,5 +547,8 @@
   "coint_ui.radio.cursor_hint": "Hold %s to unlock the cursor for the widget",
   "key.coint_economy.calculate_price": "Calculate price",
   "key.coint_economy.set_min_price": "Set minimum price",
-  "key.categories.coint_economy": "COINT: Prices"
+  "key.categories.coint_economy": "COINT: Prices",
+  "coint_ui.tab.cases": "Cases",
+  "coint_ui.cases.title": "Cases",
+  "coint_ui.cases.subtitle": "Digital cases with rewards. Open one and claim the loot."
 }
